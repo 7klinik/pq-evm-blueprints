@@ -1,0 +1,59 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib validatorIndexOfPubkey exact trichotomy: first registry match, unknown member iff no match, overflow iff first match at 2^64",
+  "claim": "For every preset, fork, beacon state and BLS public key, EthLib validatorIndexOfPubkey (the Altair sync aggregate member lookup in EthLib.Consensus.Transition.SyncAggregate) is exactly the first registry position whose validator key equals the given key, converted to a 64-bit validator index when that position is below 2^64. A successful index therefore always names the first matching validator and no earlier validator matches, so a later duplicate key is never returned. The unknownSyncCommitteeMember error holds if and only if no validator in the registry holds the key, and the checked-conversion overflow error (accessor/arith/overflow) holds if and only if the first matching position is at least 2^64, so overflow is reachable only through a first match past the 64-bit frontier and never from an unknown key.",
+  "novelty": "Live collision check on 2026-12-16: full-text PR search in MuncleUscles/pq-evm-blueprints for validatorIndexOfPubkey and for unknownSyncCommitteeMember returned zero PRs; the names also occur in zero of 1096 open PR titles, zero of 628 merged submission slugs on research, and zero of 1639 evidence-index titles (588 credited formal). Neighbouring sync work covers the aggregate replay double-reward, participant-key classification, reward/share formulas and net issuance, and neighbouring inactivity, builder-payment and preregistration exact laws cover other transitions; none characterizes this member lookup, its first-match guarantee, or its unknown-versus-overflow frontier.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Transition/SyncAggregate.lean",
+      "relationship": "Pinned EthLib definition validatorIndexOfPubkey and its caller processSyncAggregate, which maps every sync committee member key through this lookup before applying rewards; this result proves the lookup's exact trichotomy without changing the definition."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Base/Uint64.lean",
+      "relationship": "Pinned EthLib checked Nat-to-UInt64 conversion ofNatChecked whose overflow frontier at 2^64 is characterised."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints PR #1546 (isEligibleValidator exact trichotomy, credited 150 pts)",
+      "relationship": "Same tiny EthLib definition exact-trichotomy pattern and artifact shape; disjoint function, module, and statement."
+    }
+  ],
+  "research_direction": "EthLib Altair sync aggregate member lookup: exact first-match, unknown-member, and index-overflow trichotomy.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Transition/SyncAggregate.lean",
+        "title": "Pinned source",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Pinned EthLib definition validatorIndexOfPubkey proved about.",
+        "priority_evidence": "Pinned commit 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c predates this submission; read 2026-12-16."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Base/Uint64.lean",
+        "title": "Pinned source",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Pinned EthLib checked conversion ofNatChecked whose overflow frontier is characterised.",
+        "priority_evidence": "Pinned commit 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c predates this submission; read 2026-12-16."
+      }
+    ],
+    "discovery_basis": "Exact trichotomy of an untouched pinned EthLib function, found by searching open PR titles, merged submission slugs, evidence titles and full-text PR search for the function and error names (zero mentions) and reading the pinned definition."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-validator-index-of-pubkey-exact-trichotomy.json",
+    "reproduce": "pnp check research/submissions/ethlib-validator-index-of-pubkey-exact-trichotomy.json --lean with track-pinned tools (Policy v7, EthLib@7e6e4b91). Imports: EthLib.Consensus.Transition.SyncAggregate. Selected theorem Contribution.result. The identical proof script was compiled locally with Lean 4.36.0 (--trust=0) against a core-Lean mock of the pinned definition shapes, with axioms propext, Classical.choice, Quot.sound only; hosted preflight is the first compile against the pinned EthLib itself."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x6753dba61e6b09d79a3a7fe4ec54b4faee0b9094",
+    "contributions": "Selected the unclaimed validatorIndexOfPubkey target after open-title, merged-slug, evidence-title and full-text deduplication; designed the exact trichotomy statement, wrote the Lean proof, and verified the identical proof script locally against a core-Lean mock. Work done by an AI coding agent operated by the account holder.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "Characterizes only the member-key lookup, not the sync aggregate signature check, participant rewards, or balance updates that processSyncAggregate builds on it. Registry positions at or above 2^64 are an exactness frontier of the checked conversion rather than a claim that deployed registries attain them. Key equality is the pinned BEq comparison on BLS public keys, exactly as the definition performs it."
+}
