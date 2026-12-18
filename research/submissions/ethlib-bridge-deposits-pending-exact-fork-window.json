@@ -1,0 +1,59 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib bridgeDepositsPending exact fork-window trichotomy: true only at Pectra, exactly when the eth1 deposit index precedes the first request index",
+  "claim": "For every preset, fork and beacon state, EthLib bridgeDepositsPending (the Electra deposit bridge gate in EthLib.Consensus.Transition.EpochPending, which decides whether request deposits wait while deposits of the old mechanism remain) is exactly the comparison of the state's eth1DepositIndex against its depositRequestsStartIndex inside the fork window pectra <= fork < fusaka, for every choice of the dependent field proofs, and is false outside that window. The gate is true if and only if the fork lies in that window and the old-mechanism deposit index is below the first request index; since pectra and fusaka are adjacent forks, a true gate forces fork = pectra exactly, so the bridge can be pending only in Electra, never before Electra and never from Fulu onward, and at pectra the gate is exactly that index comparison.",
+  "novelty": "Rechecked live 2026-12-18 before submission: full-text PR search in MuncleUscles/pq-evm-blueprints for bridgeDepositsPending returned zero PRs and the exact slug returned zero; earlier check on 2026-12-17 also found zero of 930 open PR titles and zero of 656 merged submission slugs on research. Neighbouring pending-deposit work stages the processPendingDeposits epoch transition, its pass recursion and depositTargetStatus (open #2351) and deposit classification (#1538), but none mentions or characterizes this bridge gate, its single-fork window, or its index comparison; the field names eth1DepositIndex and depositRequestsStartIndex occur in other PRs only as state fields, never through this predicate.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Consensus/Transition/EpochPending.lean",
+      "relationship": "Pinned EthLib definition bridgeDepositsPending and its caller depositWaits, through which processPendingDeposits makes request deposits wait while old-mechanism deposits remain; this result proves the gate's exact fork-window trichotomy without changing the definition."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Base/Fork.lean",
+      "relationship": "Pinned EthLib fork order in which pectra and fusaka are adjacent, which collapses the gate's window to the single Electra fork."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints PR #1546 (isEligibleValidator exact trichotomy, credited 150 pts)",
+      "relationship": "Same tiny EthLib definition exact-trichotomy pattern and artifact shape; disjoint function, module, and statement."
+    }
+  ],
+  "research_direction": "EthLib Electra pending-deposit bridge gate: exact single-fork window and index-comparison trichotomy.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Consensus/Transition/EpochPending.lean",
+        "title": "Pinned source",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Pinned EthLib definition bridgeDepositsPending proved about.",
+        "priority_evidence": "Pinned commit 102cfcdca98a8fd0979a0ca5d354147007f1ec96 predates this submission; read 2026-12-17, definition re-verified identical at the new pin 2026-12-18."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Base/Fork.lean",
+        "title": "Pinned source",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Pinned EthLib fork order giving pectra/fusaka adjacency.",
+        "priority_evidence": "Pinned commit 102cfcdca98a8fd0979a0ca5d354147007f1ec96 predates this submission; read 2026-12-17, definition re-verified identical at the new pin 2026-12-18."
+      }
+    ],
+    "discovery_basis": "Exact trichotomy of an untouched pinned EthLib predicate, found by searching open PR titles, merged submission slugs and full-text PR search for the predicate name (zero mentions) and reading the pinned definition and fork order."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-bridge-deposits-pending-exact-fork-window.json",
+    "reproduce": "pnp check research/submissions/ethlib-bridge-deposits-pending-exact-fork-window.json --lean with track-pinned tools (Policy v7, EthLib@102cfcdc). Imports: EthLib.Consensus.Transition.EpochPending. Selected theorem Contribution.result. The identical proof script was compiled locally with Lean 4.36.0 (--trust=0) against a core-Lean mock of the pinned definition shapes (fork order with pectra/fusaka adjacency, Until/During dependent fields), with no axioms at all; hosted preflight is the first compile against the pinned EthLib itself."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x6753dba61e6b09d79a3a7fe4ec54b4faee0b9094",
+    "contributions": "Selected the unclaimed bridgeDepositsPending target after open-title, merged-slug and full-text deduplication; designed the exact fork-window trichotomy statement, wrote the Lean proof, and verified the identical proof script locally against a core-Lean mock. Work done by an AI coding agent operated by the account holder.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "Characterizes only the bridge gate predicate, not the pending-deposit pass, churn accounting, or deposit crediting that processPendingDeposits builds on it. The comparison is between the two pinned state indices exactly as the definition reads them; no claim is made that deployed states attain any particular index values."
+}
