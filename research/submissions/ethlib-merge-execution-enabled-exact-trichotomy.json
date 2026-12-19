@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib merge execution gate exact trichotomy: isExecutionEnabled holds exactly when the stored header or the block payload is non-empty",
+  "claim": "For every preset, fork from Bellatrix to before Glamsterdam, beacon state and block body, EthLib isExecutionEnabled (EthLib.Consensus.Transition.Execution, the gate read by the state transition and gossip block validation to decide whether a block runs its execution payload) is true if and only if the state's latest execution payload header is not the empty header or the block body's execution payload is not the empty payload, and false if and only if both are empty. The merge is complete exactly when the stored header is non-empty; the block is the merge transition block exactly when the stored header is empty and its payload is non-empty; the two cases exclude each other, each enables execution, and execution is enabled exactly in one of those two cases, so exactly one of merge-complete, merge-transition block, or neither holds for every state and body.",
+  "novelty": "Checked live 2026-12-18: full-text PR search in MuncleUscles/pq-evm-blueprints for isExecutionEnabled returned zero PRs and the exact slug returned zero; no open PR title (772 open) and no merged submission slug on research (703) mentions the merge execution gate. isMergeTransitionBlock occurs once, in closed fork-choice gate PR #1795, which characterizes validateOnBlock acceptance and does not state this trichotomy. Neighbouring merge work covers the terminal proof-of-work crossing and the engine_newPayload terminal check, but none characterizes isExecutionEnabled or the empty-header/empty-payload trichotomy.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Consensus/Transition/Execution.lean",
+      "relationship": "Pinned EthLib definitions isMergeTransitionComplete, isMergeTransitionBlock and isExecutionEnabled proved about, without changing them; the gate is read by the state transition and gossip block validation."
+    },
+    {
+      "reference": "https://eips.ethereum.org/EIPS/eip-3675#block-structure",
+      "relationship": "EIP-3675 merge block structure: before the first payload the state holds an all-zero header, and the first non-empty payload is the merge transition block."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints PR #1546 (isEligibleValidator exact trichotomy, credited 150 pts)",
+      "relationship": "Same small EthLib predicate exact-trichotomy pattern and artifact shape; disjoint function, module, and statement."
+    }
+  ],
+  "research_direction": "EthLib merge execution gate: exact empty-header/empty-payload trichotomy for isExecutionEnabled.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Consensus/Transition/Execution.lean",
+        "title": "Pinned source",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Pinned EthLib definitions isMergeTransitionComplete, isMergeTransitionBlock, isExecutionEnabled proved about.",
+        "priority_evidence": "Pinned commit 102cfcdca98a8fd0979a0ca5d354147007f1ec96 predates this submission; definitions read verbatim from the pinned source on 2026-12-18."
+      }
+    ],
+    "discovery_basis": "Exact trichotomy of an untouched pinned EthLib predicate, found by searching open PR titles, merged submission slugs and full-text PR search for the predicate name (zero mentions) and reading the pinned definitions."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-merge-execution-enabled-exact-trichotomy.json",
+    "reproduce": "pnp check research/submissions/ethlib-merge-execution-enabled-exact-trichotomy.json --lean with track-pinned tools (Policy v7, EthLib@102cfcdc). Imports: EthLib.Consensus.Transition.Execution. Selected theorem Contribution.result. The identical proof script was compiled locally with Lean 4.36.0 (--trust=0) against a core-Lean mock whose three definitions are copied character-for-character from the pinned source (only doc comments omitted; diff verified), with axioms [propext] only; hosted preflight is the first compile against the pinned EthLib itself."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x6753dba61e6b09d79a3a7fe4ec54b4faee0b9094",
+    "contributions": "Selected the unclaimed isExecutionEnabled target after open-title, merged-slug and full-text deduplication; designed the exact merge trichotomy statement, wrote the Lean proof, and verified the identical proof script locally against a core-Lean mock with verbatim pinned definitions. Work done by an AI coding agent operated by the account holder.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "Characterizes only the execution-enabled gate and its two merge predicates, not payload validity, header/payload agreement, or the execution-layer checks that run once the gate opens. Emptiness is equality with the pinned all-zero header/payload exactly as the definitions test it."
+}
